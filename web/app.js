@@ -173,7 +173,7 @@ async function reconnectToDevice(deviceId) {
     try {
         console.log('Attempting to reconnect to:', deviceId);
 
-        // 1. Try connecting to an already-authorized device
+        // 1. Попытка "тихого" подключения к уже разрешенным устройствам
         if (navigator.bluetooth.getDevices) {
             const devices = await navigator.bluetooth.getDevices();
             const existing = devices.find(d => d.id === deviceId);
@@ -185,20 +185,18 @@ async function reconnectToDevice(deviceId) {
             }
         }
 
-        // 2. Device not found in permitted list: show picker
+        // 2. Если тихое не сработало — вызываем окно с надежным фильтром по префиксу
         console.log('Showing device picker with HTRAM filter...');
-        const device = await navigator.bluetooth.requestDevice({
+        bleDevice = await navigator.bluetooth.requestDevice({
             filters: [{ namePrefix: 'HTRAM' }],
             optionalServices: [SERVICE_UUID]
         });
-        await connectToDevice(device);
+        
+        await connectToDevice(bleDevice);
 
     } catch (error) {
         console.error('Reconnection error:', error);
-        if (
-            error.name !== 'NotFoundError' &&
-            error.name !== 'AbortError'
-        ) {
+        if (error.name !== 'NotFoundError' && error.name !== 'AbortError') {
             alert('Error: ' + error.message);
         }
     } finally {

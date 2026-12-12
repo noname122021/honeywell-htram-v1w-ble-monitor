@@ -15,7 +15,7 @@
 
 ## 🚀 [**Launch Web Dashboard (Try it Online)**](https://noname122021.github.io/honeywell-htram-v1w-ble-monitor/web/)
 
-This repository contains a professional suite of tools for monitoring and logging data from the **Honeywell Air Monitor (Model: HTRAM-V1-W)** via Bluetooth Low Energy (BLE). It includes both a Python backend and a Web Bluetooth Dashboard.
+This repository contains a professional suite of tools for monitoring and logging data from the **Honeywell Air Monitor (Model: HTRAM-V1-W)** via Bluetooth Low Energy (BLE). It includes both a robust **Python backend** and a modern **Web Bluetooth Dashboard**.
 
 ---
 
@@ -33,9 +33,9 @@ This repository contains a professional suite of tools for monitoring and loggin
 The Honeywell HTRAM device uses a proprietary BLE protocol. While it broadcasts standard GATT services, real-time sensor data is retrieved through a specific Request-Response (Polling) mechanism on a custom service.
 
 ### BLE GATT Configuration
-* **Service (Custom):** `fc247940-6e08-11e4-80fc-0002a5d5c51b`
-* **Write Characteristic (Commands):** `3d115840-6e0b-11e4-b24f-0002a5d5c51b`
-* **Notify Characteristic (Data Stream):** `f833d6c0-6e0b-11e4-9136-0002a5d5c51b`
+*   **Service (Custom):** `fc247940-6e08-11e4-80fc-0002a5d5c51b`
+*   **Write Characteristic (Commands):** `3d115840-6e0b-11e4-b24f-0002a5d5c51b`
+*   **Notify Characteristic (Data Stream):** `f833d6c0-6e0b-11e4-9136-0002a5d5c51b`
 
 ### Protocol & Hardware Documentation
 > **Note:** For advanced details, please refer to:
@@ -44,11 +44,11 @@ The Honeywell HTRAM device uses a proprietary BLE protocol. While it broadcasts 
 
 #### 1. Initialization
 The device typically expects an initialization command to set the BLE mode upon connection.
-* **Command:** `7b 41 00 0c 74 58 01 01 00 4e 08 7d`
+*   **Command:** `7b 41 00 0c 74 58 01 01 00 4e 08 7d`
 
 #### 2. Requesting Data
 The device does not stream data automatically by default. To receive updates, the client must poll the device by writing to the **Write Characteristic**.
-* **Real-time Data Request:** `7b 41 00 07 40 44 02 00 fc 3e 7d`
+*   **Real-time Data Request:** `7b 41 00 07 40 44 02 00 fc 3e 7d`
 
 #### 3. Response Format (Header: `0x4144`)
 | Offset | Length | Description | Format |
@@ -66,16 +66,15 @@ The device does not stream data automatically by default. To receive updates, th
 For a zero-installation experience, use the modern Web UI inspired by the ATC1441 projects.
 
 ### Features
-
-- ✅ **Real-Time Monitoring:** Live CO2, Temperature, Humidity, Battery, and Charging status.
-- ✅ **Historical Data Viewer:** Download and visualize up to 90 days of CO2 data with an interactive chart.
-- ✅ **Automatic Time Sync:** Device clock is synchronized on connection.
-- ✅ **Device History:** Remembers previous connections for quick reconnection.
+- ✅ **Real-Time Monitoring:** Live CO2, Temperature, Humidity, Battery, and Charging status
+- ✅ **Historical Data Viewer:** Download and visualize up to 90 days of CO2 data with an interactive chart
+- ✅ **Automatic Time Sync:** Device clock is synchronized on connection
+- ✅ **Device History:** Remembers previous connections for quick reconnection
 - ✅ **Reconnect Support:** Reconnect to previously permitted HTRAM devices without manually selecting them when the browser allows it.
 - ✅ **Alarm Sound Control:** Read the current alarm sound setting and enable or mute the audible alarm directly from the dashboard.
 - ✅ **Alarm Status Feedback:** Displays the device-reported alarm state after receiving its response.
-- ✅ **No Installation Required:** Works directly in your browser.
-- ✅ **Responsive Design:** Adapts to desktop, tablet, and mobile screens.
+- ✅ **No Installation Required:** Works directly in your browser
+- ✅ **Responsive Design:** Adapts to desktop, tablet, and mobile screens
 
 ### Browser Compatibility
 
@@ -91,21 +90,19 @@ For a zero-installation experience, use the modern Web UI inspired by the ATC144
 ### How to Use
 
 #### Option 1: Online (Recommended)
-
 1. **Open the dashboard:** [**Launch Web Dashboard**](https://noname122021.github.io/honeywell-htram-v1w-ble-monitor/web/)
-2. **On iPhone/iPad:** Copy the link and open it in the **Bluefy** browser.
+2. **On iPhone/iPad:** Copy the link and open it in the **Bluefy** browser
 3. **Prepare your device:**
-   - Double-press the top button until the Bluetooth icon flashes.
+   - Double-press the top button until the Bluetooth icon flashes
 4. **Connect:**
-   - Click **Connect Device**.
-   - Select your sensor from the list (e.g., "HTRAM-...").
-   - Wait for connection (status will show "Connected").
+   - Click **"Connect Device"**
+   - Select your sensor from the list (e.g., "HTRAM-...")
+   - Wait for connection (status will show "Connected")
 
 #### Option 2: Local (Offline)
-
-1. Clone or download this repository.
-2. Open `web/index.html` in Chrome/Edge.
-3. Follow the same connection steps above.
+1. Clone or download this repository
+2. Open `web/index.html` in Chrome/Edge
+3. Follow the same connection steps as above
 
 ### Device History and Reconnection
 
@@ -142,30 +139,30 @@ The interface displays:
 
 ### Using the History Viewer
 
-1. **Connect to your device** first.
-2. **Click Fetch History Log**.
+1. **Connect to your device** first
+2. **Click "Fetch History Log"**
 3. **Wait for download:**
    - Status will show progress: "Fetching block at ..."
-   - Download takes approximately 30-60 seconds for 90 days of data.
-   - Chart updates as data arrives.
+   - Download takes ~30-60 seconds for 90 days of data
+   - Chart updates as data arrives
 4. **View the chart:**
-   - Interactive CO2 timeline (hover to see exact values).
-   - Zoom: Scroll on the chart.
-   - Pan: Click and drag.
+   - Interactive CO2 timeline (hover to see exact values)
+   - Zoom: Scroll on the chart
+   - Pan: Click and drag
 5. **After completion:**
-   - Real-time monitoring resumes automatically.
-   - Chart remains visible for analysis.
+   - Real-time monitoring resumes automatically
+   - Chart remains visible for analysis
 
 ### Web Dashboard Troubleshooting
 
-**Problem:** "Bluetooth not available" error.
+**Problem:** "Bluetooth not available" error
 - **Solution:** Ensure Bluetooth is enabled in your OS settings and you're using a supported browser.
 
-**Problem:** Device list is empty when connecting.
-- **Solution:**
-  1. Ensure the device is in pairing mode (Bluetooth icon flashing).
-  2. Refresh the page and try again.
-  3. On some systems, you may need to pair via OS Bluetooth settings first.
+**Problem:** Device list is empty when connecting
+- **Solution:** 
+  1. Ensure the device is in pairing mode (Bluetooth icon flashing)
+  2. Refresh the page and try again
+  3. On some systems, you may need to pair via OS Bluetooth settings first
 
 **Problem:** Reconnect does not work.
 - **Solution:**
@@ -174,19 +171,19 @@ The interface displays:
   3. If the browser cannot reconnect directly, use the device picker when prompted.
 
 **Problem:** History download stops at "Fetching block at ..."
-- **Solution:**
-  - This can happen when the device has no more data.
-  - Wait for the automatic timeout.
-  - Real-time monitoring should resume automatically.
+- **Solution:** 
+  - This can happen when the device has no more data
+  - Wait for the automatic timeout
+  - Real-time monitoring should resume automatically
 
-**Problem:** Chart shows incorrect dates.
+**Problem:** Chart shows incorrect dates
 - **Solution:** Device time is synced automatically on connection. Future records will be accurate.
 
-**Problem:** Connection drops during history download.
+**Problem:** Connection drops during history download
 - **Solution:**
-  - Move closer to the device.
-  - Ensure device battery is not critically low.
-  - Try again with a slower download.
+  - Move closer to the device
+  - Ensure device battery is not critically low
+  - Try again with a slower download
 
 ---
 
@@ -197,7 +194,6 @@ The Python script is ideal for **24/7 logging**, **home automation integration**
 ### Installation & Setup
 
 #### Step 1: Install Python Dependencies
-
 ```bash
 # Navigate to the project directory
 cd honeywell-htram-v1w-ble-monitor
@@ -211,16 +207,14 @@ pip install bleak
 ```
 
 #### Step 2: Pair Your Device (First Time Only)
-
 1. **Enable pairing mode** on your Honeywell sensor:
-   - Double-press the top button until the Bluetooth icon starts **flashing**.
+   - Double-press the top button until the Bluetooth icon starts **flashing**
 2. **Pair via your OS Bluetooth settings** (not required on all systems, but recommended):
    - macOS: System Settings → Bluetooth → Connect to "HTRAM-..."
    - Windows: Settings → Bluetooth & devices → Add device
    - Default PIN (if prompted): `000000` or `123456`
 
 #### Step 3: Run the Script
-
 ```bash
 # Auto-discover and start monitoring
 python air_monitor.py
@@ -228,6 +222,8 @@ python air_monitor.py
 # Or use the full path to the virtual environment
 .venv/bin/python air_monitor.py
 ```
+
+---
 
 ### Command-Line Arguments
 
@@ -245,39 +241,34 @@ The three alarm options are mutually exclusive and perform their operation befor
 
 **Note:** The alarm sound setting is stored by the device and persists across device reboots. You do not need to mute the alarm every time you run the script.
 
+---
+
 ### Usage Examples
 
 #### 1. Basic Real-Time Monitoring (Default)
-
 ```bash
 python air_monitor.py
 ```
-
 **Output:**
-
-```text
+```
 Scanning for Honeywell HTRAM...
 Connected to XX:XX:XX:XX:XX:XX
 Syncing time with device: 7b41000c224201YYMMDDHHMMSS<CRC>7d
 [13:33:22] Time synchronization confirmed by device.
 Starting real-time monitoring (Interval: 5s)...
-[13:33:23] ID: XXXXXXXXXXXX | CO2: 600 | T: 19°C | H: 40% | Bat: 4 | Chg: Yes
-[13:33:28] ID: XXXXXXXXXXXX | CO2: 605 | T: 19°C | H: 40% | Bat: 4 | Chg: Yes
+[13:33:23] ID: XXXXXXXXXXXX | CO2:  600 | T: 19°C | H: 40% | Bat: 4 | Chg: Yes
+[13:33:28] ID: XXXXXXXXXXXX | CO2:  605 | T: 19°C | H: 40% | Bat: 4 | Chg: Yes
 ```
-
-- Logs are saved to `air_log_[MAC]_[DATE].csv`.
-- New file created daily at midnight.
-- Press `Ctrl+C` to stop.
+- Logs are saved to `air_log_[MAC]_[DATE].csv`
+- New file created daily at midnight
+- Press `Ctrl+C` to stop
 
 #### 2. Dashboard Mode (Visual Terminal UI)
-
 ```bash
 python air_monitor.py --dashboard
 ```
-
 **Output:**
-
-```text
+```
 =======================================================
  HONEYWELL AIR MONITOR | ID: XXXXXXXXXXXX | 13:33:22
 =======================================================
@@ -292,22 +283,18 @@ python air_monitor.py --dashboard
 ```
 
 #### 3. Download Historical Data (90 Days)
-
 ```bash
 python air_monitor.py --history
 ```
-
 **What happens:**
-
-1. Connects to the device.
-2. Syncs time.
-3. Downloads stored measurements (up to approximately 90 days).
-4. Saves to `history_[MAC].csv`.
-5. Exits automatically.
+1. Connects to the device
+2. Syncs time (crucial for accurate timestamps)
+3. Downloads all stored measurements (up to ~90 days)
+4. Saves to `history_[MAC].csv`
+5. Exits automatically
 
 **Output:**
-
-```text
+```
 Scanning for Honeywell HTRAM...
 Connected to XX:XX:XX:XX:XX:XX
 Syncing time with device: 7b41000c224201YYMMDDHHMMSS<CRC>7d
@@ -322,7 +309,6 @@ Saved historical log to history_XXXXXXXXXXXXXXXXXXXXXXXXXXXX.csv
 ```
 
 **CSV Format:**
-
 ```csv
 Timestamp_UTC,CO2_ppm,Temp_C,Humidity_pct
 2025-12-02 10:15:30,450,22,45
@@ -330,32 +316,25 @@ Timestamp_UTC,CO2_ppm,Temp_C,Humidity_pct
 ```
 
 #### 4. Monitor Specific Device with Custom Interval
-
 ```bash
 python air_monitor.py --mac "XX:XX:XX:XX:XX:XX" --interval 10
 ```
-
-- Targets a specific sensor.
-- Polls every 10 seconds instead of the default 5.
+- Targets a specific sensor (useful for multi-device setups)
+- Polls every 10 seconds instead of default 5
 
 #### 5. Fetch History + Continue Monitoring
-
 ```bash
 python air_monitor.py --history --dashboard
 ```
-
-- Downloads history first.
-- Then switches to live dashboard mode.
-- Useful for initial data collection and ongoing monitoring.
+- Downloads history first
+- Then switches to live dashboard mode
+- Useful for initial data collection + ongoing monitoring
 
 #### 6. Mute Audible Alarms
-
 ```bash
 python air_monitor.py --mute-alarm
 ```
-
 **What happens:**
-
 1. Connects to the device.
 2. Sends the alarm sound OFF command.
 3. Reads back the current alarm sound setting.
@@ -363,7 +342,6 @@ python air_monitor.py --mute-alarm
 5. Exits automatically.
 
 **Output:**
-
 ```text
 Scanning for Honeywell HTRAM...
 Connected to XX:XX:XX:XX:XX:XX
@@ -374,23 +352,18 @@ Alarm sound is MUTED
 ```
 
 #### 7. Enable Audible Alarms
-
 ```bash
 python air_monitor.py --enable-alarm
 ```
-
 Enables audible alarms on the device and reads back the setting to confirm the change.
 
 #### 8. Check Alarm Sound Setting
-
 ```bash
 python air_monitor.py --alarm-status
 ```
-
 Reads the current alarm sound setting without changing it.
 
 **Output:**
-
 ```text
 Scanning for Honeywell HTRAM...
 Connected to XX:XX:XX:XX:XX:XX
@@ -404,38 +377,33 @@ Alarm sound is MUTED
 ### Advanced Features
 
 #### 🕒 Automatic Time Synchronization
-
-- **Why it matters:** The device has no built-in real-time clock (RTC).
-- **What it does:** Sets the device's internal time to your system's UTC time on every connection.
-- **Impact:** Ensures all future historical records have accurate timestamps.
-- **When it happens:** Automatically after connecting, before data requests.
+- **Why it matters:** The device has no built-in real-time clock (RTC)
+- **What it does:** Sets the device's internal time to your system's UTC time on every connection
+- **Impact:** Ensures all future historical records have accurate timestamps
+- **When it happens:** Automatically after connecting, before any data requests
 
 #### 📜 90-Day History Storage
-
-- **Capacity:** Device stores approximately 90 days of measurements (1-minute intervals).
-- **Persistence:** Reading history does NOT delete it from the device.
-- **Format:** Each record contains Unix Timestamp, CO2, Temperature, and Humidity.
-- **Retrieval:** Non-destructive block-based download (128 bytes per block).
+- **Capacity:** Device stores approximately 90 days of measurements (1-minute intervals)
+- **Persistence:** Reading history does NOT delete it from the device
+- **Format:** Each record contains: Unix Timestamp, CO2, Temperature, Humidity
+- **Retrieval:** Non-destructive block-based download (128 bytes per block)
 
 #### 🔄 Auto-Reconnection
-
-- **Behavior:** If Bluetooth connection drops, the Python script automatically retries every 10 seconds.
-- **Use case:** Long-term monitoring in environments with occasional interference.
-- **Status:** Connection errors are logged but don't crash the script.
+- **Behavior:** If Bluetooth connection drops, the Python script automatically retries every 10 seconds
+- **Use case:** Long-term monitoring in environments with occasional interference
+- **Status:** Connection errors are logged but don't crash the script
 
 #### 📁 Daily Log Rotation
-
 - **File naming:** `air_log_[MAC]_YYYY-MM-DD.csv`
-- **Rotation:** New file created at midnight (local time).
-- **Headers:** Automatically added to new files.
-- **Location:** Same directory as the script.
+- **Rotation:** New file created at midnight (local time)
+- **Headers:** Automatically added to new files
+- **Location:** Same directory as the script
 
 ---
 
 ## 📊 Data Format & Storage
 
 ### Real-Time CSV Logs (`air_log_[MAC]_[DATE].csv`)
-
 ```csv
 Timestamp,CO2_ppm,Temp_C,Humidity_pct,Battery_Level,Charging
 2026-01-01 13:33:23,600,19,40,4,Yes
@@ -443,7 +411,6 @@ Timestamp,CO2_ppm,Temp_C,Humidity_pct,Battery_Level,Charging
 ```
 
 ### Historical CSV Logs (`history_[MAC].csv`)
-
 ```csv
 Timestamp_UTC,CO2_ppm,Temp_C,Humidity_pct
 2025-12-02 10:15:30,450,22,45
@@ -455,5 +422,4 @@ Timestamp_UTC,CO2_ppm,Temp_C,Humidity_pct
 ---
 
 ## Legal Disclaimer
-
 This information and the accompanying scripts are for educational and interoperability purposes only. All product names, logos, and brands are property of their respective owners.

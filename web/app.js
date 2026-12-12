@@ -57,6 +57,9 @@ function buildPacket(cmdId, body = []) {
 
 const CMD_GET_REALTIME = buildPacket([0x40, 0x44], [0x02, 0x00]);
 const CMD_CHANGE_BLE_MODE = buildPacket([0x74, 0x58], [0x01, 0x01, 0x00]);
+const CMD_GET_ALARM_SOUND = buildPacket([0x26, 0x23], [0x01, 0x00, 0x09]);
+const CMD_ALARM_SOUND_ON = buildPacket([0x26, 0x43], [0x01, 0x00, 0x00, 0x01]);
+const CMD_ALARM_SOUND_OFF = buildPacket([0x26, 0x43], [0x01, 0x00, 0x00, 0x00]);
 
 let bleDevice = null;
 let writeCharacteristic = null;
@@ -67,6 +70,10 @@ let historyDataPoints = [];
 let historyTimeout = null;
 let lastHistoryResponse = null;
 let deviceHistory = [];
+let alarmMuted = null;
+let alarmCommandPending = false;
+let alarmStatusRequestPending = false;
+let isConnecting = false;
 
 const connectBtn = document.getElementById('connectBtn');
 const historyBtn = document.getElementById('historyBtn');
@@ -74,6 +81,9 @@ const welcomeScreen = document.getElementById('welcome');
 const dashboard = document.getElementById('dashboard');
 const historySection = document.getElementById('historySection');
 const historyStatus = document.getElementById('historyStatus');
+const alarmStatus = document.getElementById('alarmStatus');
+const alarmToggleBtn = document.getElementById('alarmToggleBtn');
+const alarmSoundMessage = document.getElementById('alarmSoundMessage');
 
 // Load device history from localStorage
 function loadDeviceHistory() {
@@ -147,12 +157,18 @@ function updateDeviceHistoryUI() {
     `).join('');
 }
 
+
 // Reconnect to saved device
 async function reconnectToDevice(deviceId) {
     if (!window.isSecureContext) {
         alert("Web Bluetooth requires HTTPS to function on mobile devices. Please use a secure connection (GitHub Pages) or test on localhost.");
         return;
     }
+    if (isConnecting) {
+        console.warn('[BLE] Reconnection already in progress');
+        return;
+    }
+    isConnecting = true;
 
     try {
         console.log('Attempting to reconnect to:', deviceId);
@@ -163,12 +179,9 @@ async function reconnectToDevice(deviceId) {
             const existing = devices.find(d => d.id === deviceId);
             if (existing) {
                 console.log('Device found in permitted list. Connecting...');
-                try {
-                    await connectToDevice(existing);
-                    return;
-                } catch (e) {
-                    console.warn('Direct connection failed, showing dialog...', e);
-                }
+                // Do not attempt another connection if this fails.
+                await connectToDevice(existing);
+                return;
             }
         }
 
@@ -178,7 +191,7 @@ async function reconnectToDevice(deviceId) {
             filters: [{ namePrefix: 'HTRAM' }],
             optionalServices: [SERVICE_UUID]
         });
-
+        
         await connectToDevice(bleDevice);
 
     } catch (error) {
@@ -186,6 +199,8 @@ async function reconnectToDevice(deviceId) {
         if (error.name !== 'NotFoundError' && error.name !== 'AbortError') {
             alert('Error: ' + error.message);
         }
+    } finally {
+        isConnecting = false;
     }
 }
 
@@ -241,6 +256,14 @@ async function connectToDevice(device) {
 
     console.log("Syncing time...");
     await syncTime();
+
+    // Read alarm status
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    console.log("[ALARM] Requesting status...");
+    alarmMuted = null;
+    alarmStatusRequestPending = false;
+    updateAlarmUI();
+    await readAlarmSoundStatus();
 
     // Save device to history
     saveDeviceToHistory(bleDevice);
@@ -330,6 +353,16 @@ function handleNotifications(event) {
     if (data.length < 6) return;
 
     const cmdId = Array.from(data.slice(4, 6)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+    if (cmdId === "2723" && data.length >= 10) {
+        alarmMuted = data[9] === 0;
+        alarmStatusRequestPending = false;
+        console.log(
+            '[ALARM] Device status:',
+            alarmMuted ? 'Muted' : 'Enabled'
+        );
+        updateAlarmUI();
+    }
 
     if (cmdId === "4144") { // Real-time data
         const co2 = (data[7] << 8) | data[8];
@@ -481,6 +514,94 @@ function updateUI(data) {
     document.getElementById('timestamp').textContent = "Last sync: " + new Date().toLocaleTimeString();
 }
 
+async function readAlarmSoundStatus() {
+    console.log('[ALARM DEBUG] readAlarmSoundStatus called');
+    console.trace('[ALARM DEBUG] Caller');
+    if (!writeCharacteristic || alarmStatusRequestPending) {
+        console.log('[ALARM] Status request skipped', {
+            hasCharacteristic: !!writeCharacteristic,
+            pending: alarmStatusRequestPending
+        });
+        return;
+    }
+    alarmStatusRequestPending = true;
+    // Show waiting state while requesting fresh status.
+    alarmMuted = null;
+    updateAlarmUI();
+    console.log('[ALARM] Sending status request');
+
+    try {
+        await writeCharacteristic.writeValue(CMD_GET_ALARM_SOUND);
+        console.log('[ALARM] Status request sent');
+        setTimeout(() => {
+            if (alarmStatusRequestPending) {
+                console.warn('[ALARM] Status response timeout');
+                alarmStatusRequestPending = false;
+                updateAlarmUI();
+            }
+        }, 5000);
+
+    } catch (error) {
+        alarmStatusRequestPending = false;
+        console.error('[ALARM] Status request failed:', error);
+        updateAlarmUI();
+    }
+}
+
+function updateAlarmUI() {
+    if (alarmMuted === null) {
+        alarmStatus.textContent = 'Reading...';
+        alarmSoundMessage.textContent = 'Waiting for device status...';
+        alarmToggleBtn.textContent = 'Loading...';
+        alarmToggleBtn.disabled = true;
+        return;
+    }
+    alarmStatus.textContent = alarmMuted ? 'Muted' : 'Enabled';
+    alarmSoundMessage.textContent = alarmMuted
+        ? 'Alarm sound is disabled'
+        : 'Alarm sound is enabled';
+    alarmToggleBtn.textContent = alarmMuted
+        ? 'Enable Alarm'
+        : 'Mute Alarm';
+    alarmToggleBtn.disabled = false;
+}
+
+alarmToggleBtn.addEventListener('click', async () => {
+    if (
+        alarmMuted === null ||
+        !writeCharacteristic ||
+        alarmCommandPending ||
+        alarmStatusRequestPending
+    ) return;
+
+    alarmCommandPending = true;
+    alarmToggleBtn.disabled = true;
+    alarmToggleBtn.textContent = 'Updating...';
+
+    try {
+        const command = alarmMuted
+            ? CMD_ALARM_SOUND_ON
+            : CMD_ALARM_SOUND_OFF;
+        console.log('[ALARM] Sending command');
+        await writeCharacteristic.writeValue(command);
+        console.log('[ALARM] Command sent');
+        // Allow the device and browser to finish processing.
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        if (!alarmStatusRequestPending) {
+            await readAlarmSoundStatus();
+        }
+
+    } catch (error) {
+        console.error('[ALARM] Setting failed:', error);
+        alarmToggleBtn.textContent = 'Retry';
+
+    } finally {
+        alarmCommandPending = false;
+        alarmToggleBtn.disabled = alarmMuted === null;
+    }
+});
+
+
 async function disconnectDevice() {
     if (bleDevice && bleDevice.gatt.connected) {
         bleDevice.gatt.disconnect();
@@ -489,6 +610,11 @@ async function disconnectDevice() {
 
 function onDisconnected() {
     console.log("Device Disconnected");
+
+    alarmMuted = null;
+    alarmCommandPending = false;
+    alarmStatusRequestPending = false;
+    updateAlarmUI();
 
     // Clean up polling
     if (pollInterval) {

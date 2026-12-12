@@ -65,16 +65,125 @@ The device does not stream data automatically by default. To receive updates, th
 
 For a zero-installation experience, use the modern Web UI inspired by the ATC1441 projects.
 
-### Browser Compatibility
-*   **Desktop:** Chrome, Edge, Opera (macOS, Windows, Linux).
-*   **Android:** Chrome for Android.
-*   **iOS (iPhone/iPad):** Not supported in Safari. Use the [**Bluefy Web Ble Browser**](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822232) from the App Store.
+### Features
+- ✅ **Real-Time Monitoring:** Live CO2, Temperature, Humidity, Battery, and Charging status
+- ✅ **Historical Data Viewer:** Download and visualize up to 90 days of CO2 data with an interactive chart
+- ✅ **Automatic Time Sync:** Device clock is synchronized on connection
+- ✅ **Device History:** Remembers previous connections for quick reconnection
+- ✅ **Reconnect Support:** Reconnect to previously permitted HTRAM devices without manually selecting them when the browser allows it.
+- ✅ **Alarm Sound Control:** Read the current alarm sound setting and enable or mute the audible alarm directly from the dashboard.
+- ✅ **Alarm Status Feedback:** Displays the device-reported alarm state after receiving its response.
+- ✅ **No Installation Required:** Works directly in your browser
+- ✅ **Responsive Design:** Adapts to desktop, tablet, and mobile screens
 
-### How to use:
-1. **Open Online:** [**Launch Web Dashboard**](https://noname122021.github.io/honeywell-htram-v1w-ble-monitor/web/)
-2. **On iPhone:** Use the link inside the **Bluefy** browser.
-3. Ensure your sensor is in pairing mode (Bluetooth icon flashing).
-4. Click **Connect Device** and select your sensor.
+### Browser Compatibility
+
+| Platform | Browser | Status |
+|:---------|:--------|:-------|
+| **Windows** | Chrome, Edge, Opera | ✅ Fully Supported |
+| **macOS** | Chrome, Edge, Opera | ✅ Fully Supported |
+| **Linux** | Chrome, Chromium, Opera | ✅ Fully Supported |
+| **Android** | Chrome for Android | ✅ Fully Supported |
+| **iOS/iPadOS** | Safari | ❌ Not Supported |
+| **iOS/iPadOS** | [Bluefy Browser](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822232) | ✅ Supported |
+
+### How to Use
+
+#### Option 1: Online (Recommended)
+1. **Open the dashboard:** [**Launch Web Dashboard**](https://noname122021.github.io/honeywell-htram-v1w-ble-monitor/web/)
+2. **On iPhone/iPad:** Copy the link and open it in the **Bluefy** browser
+3. **Prepare your device:**
+   - Double-press the top button until the Bluetooth icon flashes
+4. **Connect:**
+   - Click **"Connect Device"**
+   - Select your sensor from the list (e.g., "HTRAM-...")
+   - Wait for connection (status will show "Connected")
+
+#### Option 2: Local (Offline)
+1. Clone or download this repository
+2. Open `web/index.html` in Chrome/Edge
+3. Follow the same connection steps as above
+
+### Device History and Reconnection
+
+The dashboard remembers up to five previously connected devices using browser local storage.
+
+- Previously connected devices appear in the **Previous Connections** section.
+- Select **Reconnect** next to a saved device to reconnect.
+- Where supported, the dashboard first attempts to reconnect to a previously permitted Bluetooth device.
+- If the browser cannot access the saved device directly, it opens the Bluetooth device picker.
+- The device must remain within Bluetooth range and available for connection.
+
+**Note:** Web Bluetooth requires a secure context (HTTPS), except for localhost development environments.
+
+### Alarm Sound Control
+
+The dashboard allows you to manage the HTRAM's audible alarm without using the physical device controls.
+
+Available operations:
+
+- **Read Status:** Retrieves the current alarm sound setting from the device.
+- **Mute Alarm:** Disables audible alarms.
+- **Enable Alarm:** Enables audible alarms.
+
+The alarm setting is stored by the device and persists across device reboots.
+
+After sending a command, the dashboard requests the status again to confirm the device's actual setting.
+
+The interface displays:
+- **Muted:** Audible alarm is disabled.
+- **Enabled:** Audible alarm is enabled.
+- **Waiting for device status:** The dashboard is waiting for a response from the device.
+
+**Note:** Bluetooth GATT operations are asynchronous. Avoid repeatedly clicking the alarm control while an update is in progress. Allow the device to respond before issuing another command.
+
+### Using the History Viewer
+
+1. **Connect to your device** first
+2. **Click "Fetch History Log"**
+3. **Wait for download:**
+   - Status will show progress: "Fetching block at ..."
+   - Download takes ~30-60 seconds for 90 days of data
+   - Chart updates as data arrives
+4. **View the chart:**
+   - Interactive CO2 timeline (hover to see exact values)
+   - Zoom: Scroll on the chart
+   - Pan: Click and drag
+5. **After completion:**
+   - Real-time monitoring resumes automatically
+   - Chart remains visible for analysis
+
+### Web Dashboard Troubleshooting
+
+**Problem:** "Bluetooth not available" error
+- **Solution:** Ensure Bluetooth is enabled in your OS settings and you're using a supported browser.
+
+**Problem:** Device list is empty when connecting
+- **Solution:** 
+  1. Ensure the device is in pairing mode (Bluetooth icon flashing)
+  2. Refresh the page and try again
+  3. On some systems, you may need to pair via OS Bluetooth settings first
+
+**Problem:** Reconnect does not work.
+- **Solution:**
+  1. Ensure the device is powered on and within Bluetooth range.
+  2. Try the Reconnect button again.
+  3. If the browser cannot reconnect directly, use the device picker when prompted.
+
+**Problem:** History download stops at "Fetching block at ..."
+- **Solution:** 
+  - This can happen when the device has no more data
+  - Wait for the automatic timeout
+  - Real-time monitoring should resume automatically
+
+**Problem:** Chart shows incorrect dates
+- **Solution:** Device time is synced automatically on connection. Future records will be accurate.
+
+**Problem:** Connection drops during history download
+- **Solution:**
+  - Move closer to the device
+  - Ensure device battery is not critically low
+  - Try again with a slower download
 
 ---
 
@@ -123,7 +232,14 @@ python air_monitor.py
 | `--mac` | String | Target a specific sensor by MAC address | `--mac "AB:CD:EF:01:02:03"` |
 | `--dashboard` | Flag | Enable full-screen terminal dashboard | `--dashboard` |
 | `--interval` | Integer | Polling interval in seconds (default: 5) | `--interval 10` |
-| `--history` | Flag | Download 90-day history log and exit | `--history` |
+| `--history` | Flag | Download 90-day history log | `--history` |
+| `--mute-alarm` | Flag | Disable audible alarms | `--mute-alarm` |
+| `--enable-alarm` | Flag | Enable audible alarms | `--enable-alarm` |
+| `--alarm-status` | Flag | Read the current alarm sound setting | `--alarm-status` |
+
+The three alarm options are mutually exclusive and perform their operation before exiting.
+
+**Note:** The alarm sound setting is stored by the device and persists across device reboots. You do not need to mute the alarm every time you run the script.
 
 ---
 
@@ -197,7 +313,6 @@ Saved historical log to history_XXXXXXXXXXXXXXXXXXXXXXXXXXXX.csv
 Timestamp_UTC,CO2_ppm,Temp_C,Humidity_pct
 2025-12-02 10:15:30,450,22,45
 2025-12-02 10:16:30,455,22,45
-...
 ```
 
 #### 4. Monitor Specific Device with Custom Interval
@@ -214,6 +329,48 @@ python air_monitor.py --history --dashboard
 - Downloads history first
 - Then switches to live dashboard mode
 - Useful for initial data collection + ongoing monitoring
+
+#### 6. Mute Audible Alarms
+```bash
+python air_monitor.py --mute-alarm
+```
+**What happens:**
+1. Connects to the device.
+2. Sends the alarm sound OFF command.
+3. Reads back the current alarm sound setting.
+4. Confirms whether the device is muted.
+5. Exits automatically.
+
+**Output:**
+```text
+Scanning for Honeywell HTRAM...
+Connected to XX:XX:XX:XX:XX:XX
+Disabling alarm sound...
+Reading alarm sound status...
+[ALARM] Current setting: MUTED
+Alarm sound is MUTED
+```
+
+#### 7. Enable Audible Alarms
+```bash
+python air_monitor.py --enable-alarm
+```
+Enables audible alarms on the device and reads back the setting to confirm the change.
+
+#### 8. Check Alarm Sound Setting
+```bash
+python air_monitor.py --alarm-status
+```
+Reads the current alarm sound setting without changing it.
+
+**Output:**
+```text
+Scanning for Honeywell HTRAM...
+Connected to XX:XX:XX:XX:XX:XX
+Reading alarm sound status...
+[ALARM] Current setting: MUTED
+Alarm sound is MUTED
+```
 
 ---
 
@@ -232,7 +389,7 @@ python air_monitor.py --history --dashboard
 - **Retrieval:** Non-destructive block-based download (128 bytes per block)
 
 #### 🔄 Auto-Reconnection
-- **Behavior:** If Bluetooth connection drops, script automatically retries every 10 seconds
+- **Behavior:** If Bluetooth connection drops, the Python script automatically retries every 10 seconds
 - **Use case:** Long-term monitoring in environments with occasional interference
 - **Status:** Connection errors are logged but don't crash the script
 
@@ -241,114 +398,6 @@ python air_monitor.py --history --dashboard
 - **Rotation:** New file created at midnight (local time)
 - **Headers:** Automatically added to new files
 - **Location:** Same directory as the script
-
----
-
-### Troubleshooting
-
-**Problem:** `No HTRAM devices found`
-- **Solution:** Ensure device is in pairing mode (Bluetooth icon flashing). Double-press top button.
-
-**Problem:** `Connection error: Bluetooth device is turned off`
-- **Solution:** Enable Bluetooth on your computer. On macOS: System Settings → Bluetooth.
-
-**Problem:** `Permission denied` or `Access denied`
-- **Solution:** On Linux, add your user to the `bluetooth` group: `sudo usermod -a -G bluetooth $USER`
-
-**Problem:** History download shows old/incorrect dates
-- **Solution:** This is normal if the device was never time-synced before. Future records will be accurate after the first sync.
-
----
-
-## 🌐 Web Bluetooth Dashboard
-
-The web dashboard provides a **zero-installation**, **cross-platform** monitoring experience with a beautiful UI.
-
-### Features
-- ✅ **Real-Time Monitoring:** Live CO2, Temperature, Humidity, Battery, and Charging status
-- ✅ **Historical Data Viewer:** Download and visualize up to 90 days of CO2 data with an interactive chart
-- ✅ **Automatic Time Sync:** Device clock is synchronized on connection
-- ✅ **Device History:** Remembers previous connections for quick one-click access
-- ✅ **No Installation Required:** Works directly in your browser
-- ✅ **Responsive Design:** Adapts to desktop, tablet, and mobile screens
-
-### Browser Compatibility
-
-| Platform | Browser | Status |
-|:---------|:--------|:-------|
-| **Windows** | Chrome, Edge, Opera | ✅ Fully Supported |
-| **macOS** | Chrome, Edge, Opera | ✅ Fully Supported |
-| **Linux** | Chrome, Chromium, Opera | ✅ Fully Supported |
-| **Android** | Chrome for Android | ✅ Fully Supported |
-| **iOS/iPadOS** | Safari | ❌ Not Supported |
-| **iOS/iPadOS** | [Bluefy Browser](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822232) | ✅ Supported |
-
-### How to Use
-
-#### Option 1: Online (Recommended)
-1. **Open the dashboard:** [**Launch Web Dashboard**](https://noname122021.github.io/honeywell-htram-v1w-ble-monitor/web/)
-2. **On iPhone/iPad:** Copy the link and open it in the **Bluefy** browser (free from App Store)
-3. **Prepare your device:**
-   - Double-press the top button until Bluetooth icon flashes
-4. **Connect:**
-   - Click **"Connect Device"**
-   - Select your sensor from the list (e.g., "HTRAM-...")
-   - Wait for connection (status will show "Connected")
-
-#### Option 2: Local (Offline)
-1. Clone or download this repository
-2. Open `web/index.html` in Chrome/Edge
-3. Follow the same connection steps as above
-
-### Using the History Viewer
-
-1. **Connect to your device** first (see above)
-2. **Click "Fetch History Log"** button (appears after connection)
-3. **Wait for download:**
-   - Status will show progress: "Fetching block at ..."
-   - Download takes ~30-60 seconds for 90 days of data
-   - Chart updates in real-time as data arrives
-4. **View the chart:**
-   - Interactive CO2 timeline (hover to see exact values)
-   - Zoom: Scroll on the chart
-   - Pan: Click and drag
-5. **After completion:**
-   - Real-time monitoring resumes automatically
-   - Chart remains visible for analysis
-
-### Troubleshooting
-
-**Problem:** "Bluetooth not available" error
-- **Solution:** Ensure Bluetooth is enabled in your OS settings and you're using a supported browser.
-
-**Problem:** Device list is empty when connecting
-- **Solution:** 
-  1. Ensure device is in pairing mode (Bluetooth icon flashing)
-  2. Refresh the page and try again
-  3. On some systems, you may need to pair via OS Bluetooth settings first
-
-**Problem:** History download stops at "Fetching block at ..."
-- **Solution:** 
-  - This is normal if device has no more data
-  - Wait 8 seconds for automatic timeout
-  - Real-time monitoring will resume automatically
-
-**Problem:** Chart shows incorrect dates
-- **Solution:** Device time is synced automatically on connection. Future records will be accurate.
-
-**Problem:** Connection drops during history download
-- **Solution:**
-  - Move closer to the device
-  - Ensure device battery is not critically low
-  - Try again with slower download (this is automatic in the latest version)
-
----
-
-### Hardware Pairing Notes
-1. **Pairing Mode:** Double-press the top physical button until Bluetooth icon flashes
-2. **PIN Code:** Usually `000000` or `123456` (most systems don't require it)
-3. **Range:** Bluetooth Low Energy typically works up to 10 meters (30 feet) in open space
-4. **Battery:** Ensure device is charged or plugged in for reliable history downloads
 
 ---
 

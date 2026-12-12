@@ -67,6 +67,10 @@ def build_packet(cmd_id: bytes, body: bytes = b""):
 # Commands
 CMD_GET_REALTIME = build_packet(b"\x40\x44", b"\x02\x00")
 CMD_CHANGE_BLE_MODE = build_packet(b"\x74\x58", b"\x01\x01\x00")
+# Alarm sound commands (reverse-engineered from Honeywell Android app)
+CMD_GET_ALARM_SOUND = build_packet(b"\x26\x23", b"\x01\x00\x09")
+CMD_ALARM_SOUND_ON = build_packet(b"\x26\x43", b"\x01\x00\x00\x01")
+CMD_ALARM_SOUND_OFF = build_packet(b"\x26\x43", b"\x01\x00\x00\x00")
 
 def get_sync_time_command():
     now = datetime.now(timezone.utc)
@@ -92,6 +96,8 @@ class HoneywellMonitor:
         self.history_records = []
         self.history_finished = asyncio.Event()
         self.next_history_address = None
+        self.alarm_muted = None
+        self.alarm_status_event = asyncio.Event()
 
     def get_current_log_filename(self):
         date_str = datetime.now().strftime("%Y-%m-%d")
@@ -113,6 +119,14 @@ class HoneywellMonitor:
         if len(data) < 6: return
 
         cmd_id = data[4:6].hex()
+
+        # Alarm sound status response
+        if cmd_id == "2723" and len(data) >= 10:
+            self.alarm_muted = (data[9] == 0)
+            self.alarm_status_event.set()
+            status = "MUTED" if self.alarm_muted else "SOUND ENABLED"
+            print(f"[ALARM] Current setting: {status}")
+            return
         
         # Real-time data response
         if cmd_id == "4144" and len(data) >= 13:
@@ -167,6 +181,23 @@ class HoneywellMonitor:
         else:
             print(f"[{timestamp}] ID: {self.mac} | CO2: {res['co2']:4} | T: {res['temp']:2}°C | H: {res['hum']}% | Bat: {res['bat']} | Chg: {res['charging']}")
 
+    async def set_alarm_sound(self, client, enabled: bool):
+        command = (
+            CMD_ALARM_SOUND_ON
+            if enabled
+            else CMD_ALARM_SOUND_OFF
+        )
+        print(
+            f"Setting alarm sound: "
+            f"{'ON' if enabled else 'OFF'}"
+        )
+        await client.write_gatt_char(
+            WRITE_CHAR_UUID,
+            command,
+            response=False
+        )
+        print("Command sent.")
+
 async def run_monitor(target_mac=None, dashboard_mode=False, interval=5, fetch_history=False):
     if not target_mac:
         print("Scanning for Honeywell HTRAM...")
@@ -188,6 +219,47 @@ async def run_monitor(target_mac=None, dashboard_mode=False, interval=5, fetch_h
                 # Initial handshake
                 await client.write_gatt_char(WRITE_CHAR_UUID, CMD_CHANGE_BLE_MODE)
                 await asyncio.sleep(1)
+
+                # Alarm sound CLI operations
+                if alarm_action:
+                    if alarm_action == "mute":
+                        print("Disabling alarm sound...")
+                        await client.write_gatt_char(
+                            WRITE_CHAR_UUID,
+                            CMD_ALARM_SOUND_OFF,
+                            response=False
+                        )
+                    elif alarm_action == "enable":
+                        print("Enabling alarm sound...")
+                        await client.write_gatt_char(
+                            WRITE_CHAR_UUID,
+                            CMD_ALARM_SOUND_ON,
+                            response=False
+                        )
+
+                    # Allow the setting command to complete before reading it
+                    if alarm_action in ("mute", "enable"):
+                        await asyncio.sleep(0.5)
+                    # Read back actual device state
+                    print("Reading alarm sound status...")
+                    monitor.alarm_status_event.clear()
+                    await client.write_gatt_char(
+                        WRITE_CHAR_UUID,
+                        CMD_GET_ALARM_SOUND,
+                        response=False
+                    )
+                    try:
+                        await asyncio.wait_for(
+                            monitor.alarm_status_event.wait(),
+                            timeout=5
+                        )
+                        print(
+                            "Alarm sound is "
+                            + ("MUTED" if monitor.alarm_muted else "ENABLED")
+                        )
+                    except TimeoutError:
+                        print("ERROR: No alarm status response received.")
+                    return
                 
                 # 1. Sync Time (Crucial for correct future history timestamps)
                 sync_cmd = get_sync_time_command()
@@ -244,6 +316,29 @@ if __name__ == "__main__":
     parser.add_argument("--dashboard", action="store_true", help="Enable clear-screen dashboard view")
     parser.add_argument("--interval", type=int, default=5, help="Polling interval in seconds (default: 5)")
     parser.add_argument("--history", action="store_true", help="Download all historical data from the device")
+    # Alarm sound controls
+    alarm_group = parser.add_mutually_exclusive_group()
+    alarm_group.add_argument(
+        "--mute-alarm",
+        dest="alarm_action",
+        action="store_const",
+        const="mute",
+        help="Disable audible alarms"
+    )
+    alarm_group.add_argument(
+        "--enable-alarm",
+        dest="alarm_action",
+        action="store_const",
+        const="enable",
+        help="Enable audible alarms"
+    )
+    alarm_group.add_argument(
+        "--alarm-status",
+        dest="alarm_action",
+        action="store_const",
+        const="status",
+        help="Read current alarm sound setting"
+    )
     args = parser.parse_args()
 
     try:

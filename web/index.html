@@ -74,7 +74,25 @@
                     </div>
                     <div id="chargingIndicator" class="charging-tag" style="visibility: hidden;">⚡ Charging</div>
                 </div>
-            </div>
+
+                <!-- Alarm Sound -->
+                <div class="sensor-card alarm">
+                    <div class="card-header">
+                        <span class="icon">🔔</span>
+                        <h3>Alarm Sound</h3>
+                    </div>
+                    <div class="value-container">
+                        <span id="alarmStatus" class="value">Reading...</span>
+                    </div>
+                    <div id="alarmSoundMessage" class="status-indicator"
+                        role="status" aria-live="polite">
+                        Waiting for device status...
+                    </div>
+                    <button id="alarmToggleBtn" class="secondary-btn"
+                        style="width: 100%;" disabled>
+                        Loading...
+                    </button>
+                </div>
 
             <footer class="live-status">
                 <div class="dot green" id="statusDot"></div>
